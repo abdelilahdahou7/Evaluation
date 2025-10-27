@@ -1,0 +1,222 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    APPLICATION DE GESTION DE STOCK                           ║
+║                         Structure Complète du Projet                         ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+gestion-de-stock/
+│
+├── 📄 pom.xml                          # Configuration Maven + Dépendances
+│
+├── 📚 Documentation
+│   ├── README.md                       # Documentation principale
+│   ├── GUIDE_DEMARRAGE.md             # Guide de démarrage rapide
+│   ├── ARCHITECTURE.md                # Architecture détaillée
+│   ├── EXERCICE_COMPLET.md            # Récapitulatif de l'exercice
+│   └── STRUCTURE_PROJET.txt           # Ce fichier
+│
+├── 🗄️ database/
+│   └── schema.sql                     # Script SQL de création de base
+│
+└── 📁 src/
+    ├── main/
+    │   ├── java/
+    │   │   └── ma/
+    │   │       └── projet/
+    │   │           │
+    │   │           ├── 🏛️ classes/                    [COUCHE PERSISTANCE]
+    │   │           │   ├── Categorie.java            # Entité Catégorie
+    │   │           │   ├── Produit.java              # Entité Produit
+    │   │           │   ├── Commande.java             # Entité Commande
+    │   │           │   └── LigneCommande.java        # Entité LigneCommande
+    │   │           │
+    │   │           ├── 🔌 dao/                        [COUCHE DAO]
+    │   │           │   └── IDao.java                 # Interface générique CRUD
+    │   │           │
+    │   │           ├── ⚙️ service/                    [COUCHE SERVICE]
+    │   │           │   ├── CategorieService.java     # Service Catégorie
+    │   │           │   ├── ProduitService.java       # Service Produit + Méthodes spécifiques
+    │   │           │   ├── CommandeService.java      # Service Commande
+    │   │           │   └── LigneCommandeService.java # Service LigneCommande
+    │   │           │
+    │   │           ├── 🛠️ util/                       [COUCHE UTILITAIRE]
+    │   │           │   └── HibernateUtil.java        # Gestion SessionFactory
+    │   │           │
+    │   │           └── 🧪 test/                       [COUCHE TEST]
+    │   │               └── TestGestionStock.java     # Programme de test complet
+    │   │
+    │   └── resources/
+    │       └── application.properties                # Configuration Hibernate/MySQL
+    │
+    └── test/                                          # Tests unitaires (vide)
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                            DÉTAILS DES FICHIERS                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─ ENTITÉS (ma.projet.classes) ─────────────────────────────────────────────┐
+│                                                                             │
+│  Categorie.java                                                             │
+│  ├─ Attributs : id, code, libelle, produits                                │
+│  ├─ Relations : OneToMany avec Produit                                     │
+│  └─ Méthodes : Getters/Setters, toString()                                 │
+│                                                                             │
+│  Produit.java                                                               │
+│  ├─ Attributs : id, reference, prix, categorie, lignesCommande             │
+│  ├─ Relations : ManyToOne avec Categorie, OneToMany avec LigneCommande     │
+│  ├─ Annotations : @NamedQuery pour prix > 100 DH                           │
+│  └─ Méthodes : Getters/Setters, toString()                                 │
+│                                                                             │
+│  Commande.java                                                              │
+│  ├─ Attributs : id, date, lignesCommande                                   │
+│  ├─ Relations : OneToMany avec LigneCommande                               │
+│  └─ Méthodes : Getters/Setters, toString()                                 │
+│                                                                             │
+│  LigneCommande.java                                                         │
+│  ├─ Attributs : id, quantite, commande, produit                            │
+│  ├─ Relations : ManyToOne avec Commande et Produit                         │
+│  └─ Méthodes : Getters/Setters, toString()                                 │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ INTERFACE DAO (ma.projet.dao) ───────────────────────────────────────────┐
+│                                                                             │
+│  IDao<T>                                                                    │
+│  ├─ create(T o) : boolean                                                  │
+│  ├─ update(T o) : boolean                                                  │
+│  ├─ delete(T o) : boolean                                                  │
+│  ├─ findById(int id) : T                                                   │
+│  └─ findAll() : List<T>                                                    │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ SERVICES (ma.projet.service) ────────────────────────────────────────────┐
+│                                                                             │
+│  CategorieService implements IDao<Categorie>                                │
+│  ├─ Implémente toutes les méthodes CRUD                                    │
+│  └─ Gestion des transactions Hibernate                                     │
+│                                                                             │
+│  ProduitService implements IDao<Produit>                                    │
+│  ├─ Implémente toutes les méthodes CRUD                                    │
+│  ├─ findByCategorie(Categorie) : List<Produit>                             │
+│  ├─ findProduitsCommandesEntreDates(Date, Date) : List<Produit>            │
+│  ├─ findProduitsParCommande(int) : List<Produit>                           │
+│  └─ findProduitsAvecPrixSuperieur(double) : List<Produit>  [Named Query]   │
+│                                                                             │
+│  CommandeService implements IDao<Commande>                                  │
+│  ├─ Implémente toutes les méthodes CRUD                                    │
+│  └─ Gestion des transactions Hibernate                                     │
+│                                                                             │
+│  LigneCommandeService implements IDao<LigneCommande>                        │
+│  ├─ Implémente toutes les méthodes CRUD                                    │
+│  ├─ findByCommandeId(int) : List<LigneCommande>                            │
+│  └─ Gestion des transactions Hibernate                                     │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ UTILITAIRES (ma.projet.util) ────────────────────────────────────────────┐
+│                                                                             │
+│  HibernateUtil                                                              │
+│  ├─ getSessionFactory() : SessionFactory  [Singleton]                      │
+│  ├─ loadProperties() : Properties                                          │
+│  └─ shutdown() : void                                                      │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ TESTS (ma.projet.test) ──────────────────────────────────────────────────┐
+│                                                                             │
+│  TestGestionStock                                                           │
+│  ├─ Initialisation des données (Catégories, Produits, Commandes)           │
+│  ├─ Test 1 : Produits par catégorie                                        │
+│  ├─ Test 2 : Produits commandés entre deux dates                           │
+│  ├─ Test 3 : Produits d'une commande (format demandé)                      │
+│  ├─ Test 4 : Produits avec prix > 100 DH (requête nommée)                  │
+│  └─ Test 5 : Toutes les commandes                                          │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          TECHNOLOGIES UTILISÉES                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  ☕ Java 24                    Langage de programmation
+  🔧 Maven                      Gestion des dépendances
+  🗄️ Hibernate 6.2.7            Framework ORM
+  📊 MySQL 8.0                  Base de données relationnelle
+  📝 JPA 3.1                    API de persistance Java
+  🔌 C3P0                       Pool de connexions
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         RELATIONS ENTRE ENTITÉS                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  Categorie (1) ──────────────────> (*) Produit
+                 OneToMany
+
+  Produit (1) ────────────────────> (*) LigneCommande
+                 OneToMany
+
+  Commande (1) ───────────────────> (*) LigneCommande
+                 OneToMany
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                        FONCTIONNALITÉS IMPLÉMENTÉES                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  ✅ Architecture en couches (Persistance, DAO, Service, Test)
+  ✅ Entités JPA avec annotations complètes
+  ✅ Relations bidirectionnelles entre entités
+  ✅ Interface générique IDao<T> pour CRUD
+  ✅ Services métiers pour chaque entité
+  ✅ Méthodes spécifiques demandées dans ProduitService
+  ✅ Requêtes HQL complexes avec JOIN
+  ✅ Requête nommée (@NamedQuery)
+  ✅ Gestion des transactions (Commit/Rollback)
+  ✅ Try-with-resources pour les sessions
+  ✅ Gestion des erreurs et exceptions
+  ✅ Configuration Hibernate complète
+  ✅ Pool de connexions C3P0
+  ✅ Tests complets avec affichage formaté
+  ✅ Documentation professionnelle
+  ✅ Code commenté et documenté
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           COMMANDES UTILES                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  📦 Compiler le projet
+     mvn clean install
+
+  ▶️ Exécuter les tests
+     mvn exec:java -Dexec.mainClass="ma.projet.test.TestGestionStock"
+
+  🧹 Nettoyer le projet
+     mvn clean
+
+  📋 Voir les dépendances
+     mvn dependency:tree
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              STATUT FINAL                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  🎉 PROJET COMPLET ET FONCTIONNEL
+  
+  ✅ Toutes les exigences de l'exercice sont implémentées
+  ✅ Architecture propre et bien structurée
+  ✅ Code de qualité professionnelle
+  ✅ Documentation complète
+  ✅ Prêt à être compilé et exécuté
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         FICHIERS DE DOCUMENTATION                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+  📖 README.md              Documentation principale du projet
+  🚀 GUIDE_DEMARRAGE.md     Guide de démarrage rapide pas à pas
+  🏗️ ARCHITECTURE.md        Architecture détaillée avec diagrammes
+  ✅ EXERCICE_COMPLET.md    Récapitulatif de l'exercice
+  📋 STRUCTURE_PROJET.txt   Ce fichier - Vue d'ensemble
+
+═══════════════════════════════════════════════════════════════════════════════
+                              FIN DU DOCUMENT
+═══════════════════════════════════════════════════════════════════════════════
